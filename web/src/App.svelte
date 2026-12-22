@@ -35,6 +35,8 @@
         }
 
         if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+            // Sliders and radio groups use the arrow keys themselves.
+            if (e.target instanceof HTMLInputElement) return;
             e.preventDefault();
             if (!appState.inspectedBlock || !appState.originalImageData) return;
 
