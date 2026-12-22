@@ -107,7 +107,8 @@ jobs:
           if-no-files-found: error
 
   test-js:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.58 can't install Chromium on ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     needs: build-wasm
     defaults:
       run:
