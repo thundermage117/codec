@@ -115,6 +115,18 @@ describe('codec with the real WASM module', () => {
         expect(Array.from(recon.subarray(0, 4096))).toEqual(Array.from(readView(ViewMode.RGB).subarray(0, 4096)));
     });
 
+    it('decoded pixels are rounded to 8 bits, not truncated', () => {
+        // Truncation darkens every channel by half a level on average.
+        processImage(95, 444, Transform.DCT);
+        const decoded = readView(ViewMode.RGB);
+        const original = appState.originalImageData.data;
+        let sum = 0;
+        for (let i = 0; i < decoded.length; i++) {
+            if (i % 4 !== 3) sum += decoded[i] - original[i];
+        }
+        expect(Math.abs(sum / (WIDTH * HEIGHT * 3))).toBeLessThan(0.1);
+    });
+
     it('edge-distortion map is populated at low quality', () => {
         // Smoke test of the real map; the per-channel behaviour is covered by
         // CodecAnalysisTest.EdgeDistortionSeesNonBlueChannels.
