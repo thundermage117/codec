@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include "ImageCodec.h"
 #include "CodecAnalysis.h"
+#include "colorspace.h"
 #include "Image.h"
 #include <cmath>
 
@@ -189,6 +190,26 @@ TEST(ImageCodecTest, ProcessChromaLossOrdering) {
 }
 
 // ── inspectBlock() tests ───────────────────────────────────────────────────
+
+TEST(ImageCodecTest, InspectBlockReconstructionMatchesProcess) {
+    // A hard edge at low quality rings past 0 and 255; the inspector must show
+    // the clamped pixels the decoder outputs.
+    Image input(8, 8, 3);
+    for (int y = 0; y < 8; ++y)
+        for (int x = 0; x < 8; ++x)
+            for (int c = 0; c < 3; ++c) input.at(x, y, c) = (x + y < 7) ? 255.0 : 0.0;
+    ImageCodec codec(10.0);
+    Image output = bgrToYCrCb(codec.process(input));
+
+    Image luma(8, 8, 1);
+    for (int y = 0; y < 8; ++y)
+        for (int x = 0; x < 8; ++x) luma.at(x, y, 0) = input.at(x, y, 0);
+    auto debug = codec.inspectBlock(luma, 0, 0, /*isChroma=*/false);
+
+    for (int i = 0; i < 8; ++i)
+        for (int j = 0; j < 8; ++j)
+            EXPECT_NEAR(debug.reconstructed[i][j], output.at(j, i, 0), 1e-6);
+}
 
 TEST(ImageCodecTest, InspectBlockQuantTableMinValue) {
     // generateQuantizationTables() clamps each entry to max(1.0, ...) — verify this

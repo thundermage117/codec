@@ -5,35 +5,9 @@ import { appState, ViewMode } from '../../src/lib/state.svelte.js';
 import { initSession, processImage, rdEncode, getStats, getLastBitEstimate, getProcessedRgba, getCoeffStats, inspectBlockData } from '../../src/lib/wasm-bridge.js';
 import { Transform, TRANSFORMS } from '../../src/lib/transforms.js';
 import { reconstructBlock } from '../../src/lib/dct-utils.js';
+import { WIDTH, HEIGHT, loadRealWasm, loadTestImage } from './real-wasm.js';
 
-const WIDTH = 384;
-const HEIGHT = 256;
 const CS_420 = 420;
-
-function loadRealWasm() {
-    return new Promise((resolve, reject) => {
-        globalThis.Module = {
-            locateFile: (file) => `/public/${file}`,
-            onRuntimeInitialized: () => resolve(),
-            onAbort: (reason) => reject(new Error(`WASM aborted: ${reason}`)),
-        };
-        const script = document.createElement('script');
-        script.src = '/public/codec.js';
-        script.onerror = () => reject(new Error('Failed to load /public/codec.js'));
-        document.head.appendChild(script);
-    });
-}
-
-async function loadTestImage(index) {
-    const blob = await (await fetch(`/public/test-images/${index}.png`)).blob();
-    const bitmap = await createImageBitmap(blob);
-    const canvas = document.createElement('canvas');
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(bitmap, 0, 0, WIDTH, HEIGHT);
-    return ctx.getImageData(0, 0, WIDTH, HEIGHT);
-}
 
 // Copies the RGBA buffer for a view mode out of the WASM heap.
 function readView(mode) {
