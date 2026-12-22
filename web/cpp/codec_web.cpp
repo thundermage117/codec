@@ -78,6 +78,12 @@ static Image extractChannel(const Image& ycrcb, int offset) {
     return channel;
 }
 
+// Clamps to [0, 255] and rounds to the nearest level. A bare cast truncates,
+// which darkens the displayed image by half a level on average.
+static uint8_t toByte(double v) {
+    return static_cast<uint8_t>(std::max(0.0, std::min(v, 255.0)) + 0.5);
+}
+
 extern "C" {
 
 EMSCRIPTEN_KEEPALIVE
@@ -227,14 +233,14 @@ uint8_t* get_view_ptr(int mode) {
     // EdgeDistortion and BlockingMap return 1-channel images; handle both cases.
     for (size_t i = 0; i < numPixels; ++i) {
         if (viewCh == 1) {
-            uint8_t v = static_cast<uint8_t>(std::max(0.0, std::min(viewData[i], 255.0)));
+            uint8_t v = toByte(viewData[i]);
             rgba_output[i * 4 + 0] = v; // R
             rgba_output[i * 4 + 1] = v; // G
             rgba_output[i * 4 + 2] = v; // B
         } else {
-            rgba_output[i * 4 + 0] = static_cast<uint8_t>(std::max(0.0, std::min(viewData[i * 3 + 2], 255.0))); // R
-            rgba_output[i * 4 + 1] = static_cast<uint8_t>(std::max(0.0, std::min(viewData[i * 3 + 1], 255.0))); // G
-            rgba_output[i * 4 + 2] = static_cast<uint8_t>(std::max(0.0, std::min(viewData[i * 3 + 0], 255.0))); // B
+            rgba_output[i * 4 + 0] = toByte(viewData[i * 3 + 2]); // R
+            rgba_output[i * 4 + 1] = toByte(viewData[i * 3 + 1]); // G
+            rgba_output[i * 4 + 2] = toByte(viewData[i * 3 + 0]); // B
         }
         rgba_output[i * 4 + 3] = 255; // Alpha
     }
