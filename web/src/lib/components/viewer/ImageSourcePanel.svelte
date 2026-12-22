@@ -55,7 +55,7 @@
         <!-- Mini preview strip: 3 sample thumbnails -->
         <div class="test-images-preview-strip" aria-hidden="true">
             {#each [1, 8, 15] as n}
-            <img src="/test-images/{n}.png" alt="" />
+            <img src="/test-images/thumbs/{n}.webp" alt="" />
             {/each}
         </div>
         <span class="test-images-toggle-label" title="Photos from the Kodak test suite, a standard set for comparing image codecs">
@@ -80,7 +80,7 @@
                     onclick={() => onTestImage(i)}
                     title="Kodak #{i}"
                     aria-label="Load Kodak test image {i}">
-                    <img src="/test-images/{i}.png" alt="" loading="lazy" />
+                    <img src="/test-images/thumbs/{i}.webp" alt="" loading="lazy" />
                     <span class="test-img-label">{i}</span>
                     {#if activeTestImageIndex === i}
                     <span class="test-img-active-check" aria-hidden="true">
