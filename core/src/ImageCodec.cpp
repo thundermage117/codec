@@ -586,7 +586,7 @@ ImageCodec::BlockDebugData ImageCodec::inspectBlock(const Image& channel, int bl
 
     for(int i=0; i<8; ++i)
         for(int j=0; j<8; ++j)
-            data.reconstructed[i][j] = reconBlock[i][j] + 128.0;
+            data.reconstructed[i][j] = clampPixel(reconBlock[i][j] + 128.0);
 
     return data;
 }

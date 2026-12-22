@@ -194,6 +194,12 @@ describe('differential DC coding', () => {
 });
 
 describe('reconstructBlock', () => {
+    it('clamps to the 0-255 pixel range, as the codec does', () => {
+        const dc = (v) => Float64Array.from({ length: 64 }, (_, i) => (i === 0 ? v : 0));
+        expect(reconstructBlock(dc(2000))[0]).toBe(255);
+        expect(reconstructBlock(dc(-2000))[0]).toBe(0);
+    });
+
     it('a DC-only block reconstructs to a flat block offset by 128', () => {
         const coeffs = new Float64Array(64);
         coeffs[0] = 80; // orthonormal DC: mean offset = 80 / 8 = 10

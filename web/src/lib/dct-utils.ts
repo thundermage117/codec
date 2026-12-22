@@ -17,7 +17,8 @@ export function computeBasisPattern(u: number, v: number): Float64Array {
 /**
  * Inverse 8×8 DCT in JS: 128 + Σ coeff[k] · basis_k over the coefficients for
  * which `keep(k)` is true. Index k = row * 8 + col, where row is the vertical
- * and col the horizontal frequency (the codec's layout). With every
+ * and col the horizontal frequency (the codec's layout). Pixels are clamped
+ * to 0-255 as in the codec. With every
  * coefficient kept this matches the codec's own reconstruction.
  */
 export function reconstructBlock(dequantized: ArrayLike<number>, keep: (k: number) => boolean = () => true): Float64Array {
@@ -28,7 +29,7 @@ export function reconstructBlock(dequantized: ArrayLike<number>, keep: (k: numbe
         const pattern = computeBasisPattern(k % 8, Math.floor(k / 8));
         for (let i = 0; i < 64; i++) out[i] += c * pattern[i];
     }
-    return out;
+    return out.map(v => Math.max(0, Math.min(255, v)));
 }
 
 export function getFreqLabel(row: number, col: number): string {
