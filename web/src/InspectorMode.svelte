@@ -26,15 +26,20 @@
         }
     });
 
-    // Reactive: re-inspect when inspectedBlock changes (e.g., via arrow key navigation)
+    // Reactive: re-inspect when the block (e.g. via arrow keys) or channel changes.
+    // Untracked, because inspectBlock also reads the codec settings: those have
+    // their own effect below, which must not clear the toggles.
     $effect(() => {
         const block = appState.inspectedBlock;
+        const _channel = appState.currentViewMode;
         if (block && appState.wasmReady) {
-            // Individual toggles belong to one block; keep-first-N persists.
-            untrack(() => { coeffEdit.dropped = []; });
-            inspectBlock(block.x, block.y);
-            renderContextCrop(block.x, block.y);
-            highlightThumbnailBlock(block.x, block.y);
+            untrack(() => {
+                // Individual toggles belong to one block; keep-first-N persists.
+                coeffEdit.dropped = [];
+                inspectBlock(block.x, block.y);
+                renderContextCrop(block.x, block.y);
+                highlightThumbnailBlock(block.x, block.y);
+            });
         }
     });
 
@@ -63,15 +68,17 @@
         // Only run if we are in inspector mode with data
         if (appState.appMode === 'inspector' && appState.wasmReady && appState.originalImageData) {
             processImage(q, cs);
-            renderThumbnailCanvas();
-            
-            // Re-inspect current block if needed, but DO NOT track inspectedBlock changes here
-            const currentBlock = untrack(() => appState.inspectedBlock);
-            if (currentBlock) {
-                inspectBlock(currentBlock.x, currentBlock.y);
-                renderContextCrop(currentBlock.x, currentBlock.y);
-            }
-            computeSuggestedBlocks();
+
+            // Re-inspect the current block, but DO NOT track it (or the channel) here
+            untrack(() => {
+                renderThumbnailCanvas();
+                const currentBlock = appState.inspectedBlock;
+                if (currentBlock) {
+                    inspectBlock(currentBlock.x, currentBlock.y);
+                    renderContextCrop(currentBlock.x, currentBlock.y);
+                }
+                computeSuggestedBlocks();
+            });
         }
     });
 

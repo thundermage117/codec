@@ -57,4 +57,17 @@ describe('Block Inspector', () => {
         await userEvent.keyboard('{ArrowRight}');
         expect(appState.inspectedBlock).toEqual({ x: 6, y: 5 });
     });
+
+    it('keeps dropped coefficients when quality changes, but not for another block', async () => {
+        coeffEdit.toggle(0);
+        await tick();
+        appState.quality = 80;
+        await tick();
+        expect(coeffEdit.dropped).toEqual([0]);
+        expect(target.querySelector('#gridDequantized').children[0].classList.contains('cell-dropped')).toBe(true);
+
+        appState.inspectedBlock = { x: 5, y: 5 };
+        await tick();
+        expect(coeffEdit.dropped).toEqual([]);
+    });
 });
