@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onDestroy, onMount } from 'svelte';
+    import { onDestroy, onMount, untrack } from 'svelte';
     import { appState, ViewMode, type ViewModeValue } from './lib/state.svelte.js';
     import { processImage, previewImage, rdEncode, getViewPtr, getStats, free, setViewTint, getLastBitEstimate } from './lib/wasm-bridge.js';
     import { TRANSFORMS, isWavelet, nextTransform, transformInfo } from './lib/transforms.js';
@@ -157,23 +157,26 @@
 
     // ===== Reactive effects =====
 
-    // Process + render on quality, CS, or transform type change.
+    // render() reads the image, view mode and more, so the effects below call it
+    // untracked; otherwise each would also re-run for the others' triggers.
+
+    // Process + render on a new image, or a quality, CS or transform change.
     $effect(() => {
         const q = appState.quality;
         const cs = appState.currentCsMode;
         const _t = appState.transformType; // track for reactivity
         if (!appState.wasmReady || !appState.originalImageData) return;
         processImage(q, cs);
-        render();
-        updateFileSizeEstimate();
+        untrack(() => {
+            render();
+            updateFileSizeEstimate();
+        });
     });
 
     // Just re-render on view mode change (no reprocessing)
     $effect(() => {
         const _vm = appState.currentViewMode;
-        if (appState.wasmReady && appState.originalImageData) {
-            render();
-        }
+        untrack(render);
     });
 
     // Tint toggle
@@ -181,18 +184,16 @@
         const tint = appState.tintEnabled;
         if (appState.wasmReady) {
             setViewTint(tint ? 1 : 0);
-            if (appState.originalImageData) render();
+            untrack(render);
         }
     });
 
     // ===== Image loading =====
 
     function onImageLoaded(testImage: number | null) {
+        // The new originalImageData triggers the encode effect above.
         appState.activeTestImage = testImage;
-        processImage(appState.quality, appState.currentCsMode);
         appState.comparisonPercent = 50;
-        render();
-        updateFileSizeEstimate();
     }
 
     function loadFile(file: File) {
