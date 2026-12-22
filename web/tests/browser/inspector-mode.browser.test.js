@@ -36,6 +36,16 @@ afterEach(() => {
     target.remove();
 });
 
+// The marker around the inspected block is #ef4444; the photo has no such pixels.
+function navigatorHasMarker() {
+    const canvas = target.querySelector('#thumbnailCanvas');
+    const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < data.length; i += 4) {
+        if (data[i] === 0xef && data[i + 1] === 0x44 && data[i + 2] === 0x44) return true;
+    }
+    return false;
+}
+
 describe('Block Inspector', () => {
     it('arrow keys adjust a focused slider instead of moving the block', async () => {
         const block = { ...appState.inspectedBlock };
@@ -69,5 +79,12 @@ describe('Block Inspector', () => {
         appState.inspectedBlock = { x: 5, y: 5 };
         await tick();
         expect(coeffEdit.dropped).toEqual([]);
+    });
+
+    it('marks the block in the navigator on opening and after a quality change', async () => {
+        expect(navigatorHasMarker()).toBe(true);
+        appState.quality = 80;
+        await tick();
+        expect(navigatorHasMarker()).toBe(true);
     });
 });

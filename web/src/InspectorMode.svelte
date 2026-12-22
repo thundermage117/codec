@@ -71,7 +71,7 @@
 
             // Re-inspect the current block, but DO NOT track it (or the channel) here
             untrack(() => {
-                renderThumbnailCanvas();
+                drawNavigator();
                 const currentBlock = appState.inspectedBlock;
                 if (currentBlock) {
                     inspectBlock(currentBlock.x, currentBlock.y);
@@ -103,7 +103,7 @@
     // Render thumbnail on mount
     $effect(() => {
         if (thumbnailCanvas && appState.originalImageData) {
-            renderThumbnailCanvas();
+            untrack(drawNavigator);
         }
     });
 
@@ -134,6 +134,13 @@
         }
 
         ctx.drawImage(cachedThumbnailCanvas, 0, 0);
+    }
+
+    /** The thumbnail, with the inspected block marked if there is one. */
+    function drawNavigator() {
+        const block = appState.inspectedBlock;
+        if (block) highlightThumbnailBlock(block.x, block.y);
+        else renderThumbnailCanvas();
     }
 
     function highlightThumbnailBlock(bx: number, by: number) {
@@ -239,12 +246,7 @@
     }
 
     function onThumbnailMouseLeave() {
-        if (!appState.originalImageData) return;
-        if (appState.inspectedBlock) {
-            highlightThumbnailBlock(appState.inspectedBlock.x, appState.inspectedBlock.y);
-        } else {
-            renderThumbnailCanvas();
-        }
+        drawNavigator();
     }
 
     // Svelte action to render a block thumbnail onto a canvas element
