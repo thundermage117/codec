@@ -21,6 +21,7 @@
     let originalCanvas: HTMLCanvasElement | undefined = $state();
     let processedCanvas: HTMLCanvasElement | undefined = $state();
     let isDraggingFile = $state(false);
+    let loadError = $state('');
     let rdSeries = $state<Record<number, RdPoint[]>>({});
     let rdLoading = $state(false);
     let rdError = $state('');
@@ -192,19 +193,25 @@
 
     function onImageLoaded(testImage: number | null) {
         // The new originalImageData triggers the encode effect above.
+        loadError = '';
         appState.activeTestImage = testImage;
         appState.comparisonPercent = 50;
     }
 
     function loadFile(file: File) {
-        if (!file || !file.type.startsWith('image/')) return;
-        if (!originalCanvas || !processedCanvas) return;
-        handleFileSelect(file, originalCanvas, processedCanvas, () => onImageLoaded(null));
+        if (!file || !originalCanvas || !processedCanvas) return;
+        if (!file.type.startsWith('image/')) {
+            loadError = `${file.name} is not an image.`;
+            return;
+        }
+        handleFileSelect(file, originalCanvas, processedCanvas, () => onImageLoaded(null),
+            () => { loadError = `Your browser can't open ${file.name}. Try a PNG, JPEG or WebP.`; });
     }
 
     function loadTestImage(index: number) {
         if (!appState.wasmReady || !originalCanvas || !processedCanvas) return;
-        loadImageFromUrl(`/test-images/${index}.png`, originalCanvas, processedCanvas, () => onImageLoaded(index));
+        loadImageFromUrl(`/test-images/${index}.png`, originalCanvas, processedCanvas, () => onImageLoaded(index),
+            () => { loadError = `Sample image ${index} failed to load.`; });
     }
 
     // Drop an image file anywhere on the viewer.
@@ -592,7 +599,7 @@
                 <h2 class="viewer-section-title">Image</h2>
                 <div class="viewer-section-body">
                     <ImageSourcePanel activeTestImageIndex={appState.activeTestImage}
-                        onFile={loadFile} onTestImage={loadTestImage} />
+                        {loadError} onFile={loadFile} onTestImage={loadTestImage} />
                 </div>
             </section>
 

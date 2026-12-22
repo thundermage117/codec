@@ -3,11 +3,13 @@
 
     interface Props {
         activeTestImageIndex: number | null;
+        /** Why the last image failed to load, or '' if it didn't. */
+        loadError: string;
         onFile: (file: File) => void;
         onTestImage: (index: number) => void;
     }
 
-    let { activeTestImageIndex, onFile, onTestImage }: Props = $props();
+    let { activeTestImageIndex, loadError, onFile, onTestImage }: Props = $props();
 
     const TEST_IMAGE_COUNT = 20; // Kodak dataset
     let testImagesOpen = $state(false);
@@ -16,6 +18,8 @@
     function onFileInput(e: Event) {
         const file = (e.target as HTMLInputElement).files?.[0];
         if (file) onFile(file);
+        // Otherwise picking the same file again wouldn't fire a change event.
+        (e.target as HTMLInputElement).value = '';
     }
 
     function openFilePicker() {
@@ -43,6 +47,9 @@
     </svg>
     Use your own image
 </button>
+{#if loadError}
+<p class="image-load-error" role="alert">{loadError}</p>
+{/if}
 
 <!-- Sample / built-in test images -->
 <div class="test-images-section">

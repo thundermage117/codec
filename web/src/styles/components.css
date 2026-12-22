@@ -461,6 +461,13 @@ input[type="checkbox"] {
     stroke-width: 2.5;
 }
 
+.image-load-error {
+    margin: 6px 0 0;
+    font-size: var(--text-base-sm);
+    color: var(--color-poor);
+    overflow-wrap: anywhere;
+}
+
 /* Test / Sample Images */
 .test-images-section {
     margin-top: 8px;

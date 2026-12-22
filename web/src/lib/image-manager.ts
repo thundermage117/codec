@@ -5,7 +5,8 @@ function loadImageElement(
     img: HTMLImageElement,
     originalCanvas: HTMLCanvasElement,
     processedCanvas: HTMLCanvasElement,
-    onImageLoaded?: () => void
+    onImageLoaded?: () => void,
+    onError?: () => void
 ): void {
     img.onload = () => {
         let scale = 1.0;
@@ -29,27 +30,35 @@ function loadImageElement(
 
         if (onImageLoaded) onImageLoaded();
     };
+    img.onerror = () => onError?.();
 }
 
 export function handleFileSelect(
     file: File,
     originalCanvas: HTMLCanvasElement,
     processedCanvas: HTMLCanvasElement,
-    onImageLoaded?: () => void
+    onImageLoaded?: () => void,
+    onError?: () => void
 ): void {
     if (!file) return;
     const img = new Image();
-    loadImageElement(img, originalCanvas, processedCanvas, onImageLoaded);
-    img.src = URL.createObjectURL(file);
+    loadImageElement(img, originalCanvas, processedCanvas, onImageLoaded, onError);
+    const url = URL.createObjectURL(file);
+    // Fires after onload/onerror above, so the image has already been drawn.
+    const release = () => URL.revokeObjectURL(url);
+    img.addEventListener('load', release);
+    img.addEventListener('error', release);
+    img.src = url;
 }
 
 export function loadImageFromUrl(
     url: string,
     originalCanvas: HTMLCanvasElement,
     processedCanvas: HTMLCanvasElement,
-    onImageLoaded?: () => void
+    onImageLoaded?: () => void,
+    onError?: () => void
 ): void {
     const img = new Image();
-    loadImageElement(img, originalCanvas, processedCanvas, onImageLoaded);
+    loadImageElement(img, originalCanvas, processedCanvas, onImageLoaded, onError);
     img.src = url;
 }
