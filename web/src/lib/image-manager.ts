@@ -26,6 +26,9 @@ function loadImageElement(
         ctx.drawImage(img, 0, 0, appState.imgWidth, appState.imgHeight);
         appState.originalImageData = ctx.getImageData(0, 0, appState.imgWidth, appState.imgHeight);
 
+        // The old block may lie outside the new image; the inspector picks a new one.
+        appState.inspectedBlock = null;
+
         initSession();
 
         if (onImageLoaded) onImageLoaded();

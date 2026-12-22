@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { handleFileSelect } from '../../src/lib/image-manager.js';
+import { appState } from '../../src/lib/state.svelte.js';
 
 // jsdom never loads images, so capture the element and fire its events by hand.
 let img;
@@ -38,5 +39,12 @@ describe('handleFileSelect', () => {
         expect(onLoaded).toHaveBeenCalledOnce();
         expect(onError).not.toHaveBeenCalled();
         expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url-12345');
+    });
+
+    it('forgets the inspected block, which may lie outside the new image', () => {
+        appState.inspectedBlock = { x: 95, y: 31 };
+        select();
+        img.dispatchEvent(new Event('load'));
+        expect(appState.inspectedBlock).toBeNull();
     });
 });
